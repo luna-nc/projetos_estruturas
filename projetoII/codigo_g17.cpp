@@ -31,15 +31,15 @@ void ini_pilha(Pilha *P){
 	P->total = 0;
 }
 
-bool Fila_vazia(Fila *F){
+bool fila_vazia(Fila *F){
 	return (F->inicio == NULL);
 }
 
-bool Pilha_vazia(Pilha *P){
+bool pilha_vazia(Pilha *P){
 	return (P->topo == NULL);
 }
 
-Elemento * Criar_Elemento(const char* Op, float Num){
+Elemento * criar_elemento(const char* Op, float Num){
 	Elemento *Ret;
 	Ret = (Elemento *) malloc(sizeof(Elemento));
 		
@@ -52,30 +52,25 @@ Elemento * Criar_Elemento(const char* Op, float Num){
 	return Ret;
 }
 
-void Imprimir(Elemento *E){
-	Elemento *Aux;
-	cout << endl << "IMPRESSAO:\n\t";
-		
-	for(Aux = E;Aux!=NULL;Aux = Aux->Prox){
+void imprimir(Elemento *E){
+	Elemento *Aux = E;
+	if(Aux!=NULL){
 		if (strcmp(Aux->Operador, "#") == 0){ //N?ero
 			cout<<Aux->Numero;	
 		} else{
 			cout<<Aux->Operador;	
 		}
-		if(Aux->Prox != NULL){
-			cout << " ";
-		}
+		imprimir(Aux->Prox);
 	}
-	cout<<endl;
 }
 //FIFO - First In, First Out
 //Enqueue (Queue = fila!!)
-void Enfileirar(Fila *F, const char* Op, float Num){
+void enfileirar(Fila *F, const char* Op, float Num){
 	Elemento *ptE;
-	ptE = Criar_Elemento(Op, Num);
+	ptE = criar_elemento(Op, Num);
 	
 	if (ptE !=NULL){
-		if (Fila_vazia(F)){
+		if (fila_vazia(F)){
 			//Atualiza in?io e fim
 			F->inicio = ptE;			
 		} else {
@@ -88,10 +83,10 @@ void Enfileirar(Fila *F, const char* Op, float Num){
 }
 
 //Dequeue
-Elemento * Desenfileirar(Fila *F){
+Elemento * desenfileirar(Fila *F){
 	Elemento *Ret = NULL;
 	
-	if (!Fila_vazia(F)){
+	if (!fila_vazia(F)){
 		Ret = F->inicio;
 		if (F->inicio == F->fim) {
 			//1 elemento
@@ -109,9 +104,9 @@ Elemento * Desenfileirar(Fila *F){
 
 //LIFO - Last In, First Out
 //Push (Stack = pilha!!)
-void Empilhar(Pilha *P, Elemento *E){
+void empilhar(Pilha *P, Elemento *E){
 	if (E != NULL){
-		if (!Pilha_vazia(P)){		
+		if (!pilha_vazia(P)){		
 			//Atualiza o fim
 			E->Prox = P->topo;	
 		}	
@@ -121,10 +116,10 @@ void Empilhar(Pilha *P, Elemento *E){
 }
 
 //Pop
-Elemento * Desempilhar(Pilha *P){
+Elemento * desempilhar(Pilha *P){
 	Elemento *Ret = NULL;
 	
-	if (!Pilha_vazia(P)){
+	if (!pilha_vazia(P)){
 		Ret = P->topo;
 		P->topo = P->topo->Prox;		
 		--P->total;			
@@ -139,23 +134,31 @@ Fila clonar_fila(Fila *F) {
     Elemento *aux = F->inicio;
     
     while (aux != NULL) {
-        Enfileirar(&F_clone, aux->Operador, aux->Numero);
+        enfileirar(&F_clone, aux->Operador, aux->Numero);
         aux = aux->Prox;
     }
     
     return F_clone;
 }
 
-void cadastrar_expressao(Fila *F){
+void liberar_fila(Fila *F, Elemento *elem){
+	if(elem!=NULL){
+		Elemento *aux = desenfileirar(F);
+		free(aux);
+		liberar_fila(F,elem->Prox);
+	}
+}
+
+void cadastrar_Expressao(Fila *F){
 	char exp;
 	// Limpa a fila antiga se houver
-	while(!Fila_vazia(F)){
-		Elemento *rem = Desenfileirar(F);
+	while(!fila_vazia(F)){
+		Elemento *rem = desenfileirar(F);
 		free(rem);
 	}
 	
 	cin.ignore();
-	cout << "Digite a express�o: ";
+	cout << "Digite a expressao: ";
 	
 	while (cin >> noskipws >> exp && exp != '\n'){		
 		if (isdigit(exp) && exp!=' '){
@@ -163,7 +166,7 @@ void cadastrar_expressao(Fila *F){
 			// Devolve o digito para ser lido como numero completo
 			cin.unget(); 
 			cin >> num;
-			Enfileirar(F, "#", num);
+			enfileirar(F, "#", num);
 		} else {
 			char str[4] = "";
 			str[0] = exp;
@@ -174,7 +177,7 @@ void cadastrar_expressao(Fila *F){
 				str[1] = '=';
 				str[2] = '\0';
 			}
-			Enfileirar(F, str, 0);
+			enfileirar(F, str, 0);
 		}
 	}
 }
@@ -188,13 +191,13 @@ int analise_parenteses(Fila *f){
 	ini_pilha(&p);
 	FAux = clonar_fila(f);
 	
-	while (!Fila_vazia(&FAux) && error == 0){
-		elem = Desenfileirar(&FAux);
+	while (!fila_vazia(&FAux) && error == 0){
+		elem = desenfileirar(&FAux);
 		if (strcmp(elem->Operador, "(") == 0){
-			Empilhar(&p, elem);
+			empilhar(&p, elem);
 		} else if (strcmp(elem->Operador, ")") == 0){
-			if (!Pilha_vazia(&p)){
-				Elemento *rem = Desempilhar(&p);
+			if (!pilha_vazia(&p)){
+				Elemento *rem = desempilhar(&p);
 				free(rem);
 			} else {
 				error = 1;
@@ -209,7 +212,7 @@ int analise_parenteses(Fila *f){
 	return !error;
 }
 
-int Obter_precedencia(const char* operador) {
+int obter_precedencia(const char* operador) {
     int precedencia = 0;
     
     if (strcmp(operador, "(") == 0 || strcmp(operador, ")") == 0) {
@@ -228,7 +231,7 @@ int Obter_precedencia(const char* operador) {
     return precedencia;
 }
 
-float Calcular_operacao(float num1, float num2, const char *op){
+float calcular_operacao(float num1, float num2, const char *op){
 	float resultado =0.0;
 	
 	if(strcmp(op, "+") == 0){
@@ -260,22 +263,22 @@ float Calcular_operacao(float num1, float num2, const char *op){
 	return resultado;
 }
 
-void Resolver_pilhas(Pilha *pNum, Pilha *pOp) {
-    if ((!Pilha_vazia(pOp) && pNum->total >= 2)){
-        Elemento *num2 = Desempilhar(pNum);
-        Elemento *num1 = Desempilhar(pNum);
-        Elemento *op = Desempilhar(pOp);
+void resolver_pilhas(Pilha *pNum, Pilha *pOp) {
+    if ((!pilha_vazia(pOp) && pNum->total >= 2)){
+        Elemento *num2 = desempilhar(pNum);
+        Elemento *num1 = desempilhar(pNum);
+        Elemento *op = desempilhar(pOp);
         //Integracao com a funcionalidade 2
-        num1->Numero = Calcular_operacao(num1->Numero, num2->Numero, op->Operador);
+        num1->Numero = calcular_operacao(num1->Numero, num2->Numero, op->Operador);
         num1->Prox = NULL;
-        Empilhar(pNum, num1);
+        empilhar(pNum, num1);
         // Liberacao da memoria
         free(num2);
         free(op);
     }
 }
 
-float calcular_expressao(Fila *F) {
+float calcular_Expressao(Fila *F) {
     float ret = 0.0;
     Pilha PNum, POp;
     Fila FAux;
@@ -284,36 +287,36 @@ float calcular_expressao(Fila *F) {
     ini_pilha(&POp);
     FAux=clonar_fila(F);
     
-    while (!Fila_vazia(&FAux)) {
-        Elemento *Elem = Desenfileirar(&FAux);
+    while (!fila_vazia(&FAux)) {
+        Elemento *Elem = desenfileirar(&FAux);
         Elem->Prox = NULL;
         if (strcmp(Elem->Operador, "#") == 0) {
-            Empilhar(&PNum, Elem);
+            empilhar(&PNum, Elem);
         } else if (strcmp(Elem->Operador, "(") == 0) {
-            Empilhar(&POp, Elem);
+            empilhar(&POp, Elem);
         } else {
             bool fechaParen = (strcmp(Elem->Operador, ")") == 0);
-            while (!Pilha_vazia(&POp) && strcmp(POp.topo->Operador, "(") != 0 &&
-                  (fechaParen || Obter_precedencia(Elem->Operador) <= Obter_precedencia(POp.topo->Operador))) {
-                Resolver_pilhas(&PNum, &POp);
+            while (!pilha_vazia(&POp) && strcmp(POp.topo->Operador, "(") != 0 &&
+                  (fechaParen || obter_precedencia(Elem->Operador) <= obter_precedencia(POp.topo->Operador))) {
+                resolver_pilhas(&PNum, &POp);
             }
             if (fechaParen) {
-                if (!Pilha_vazia(&POp) && strcmp(POp.topo->Operador, "(") == 0) {
-                    Elemento *rem = Desempilhar(&POp);
+                if (!pilha_vazia(&POp) && strcmp(POp.topo->Operador, "(") == 0) {
+                    Elemento *rem = desempilhar(&POp);
                     free(rem);
                 }
             } else {
-                Empilhar(&POp, Elem);
+                empilhar(&POp, Elem);
             }
         }
     }
     
-    while (!Pilha_vazia(&POp)) {
-        Resolver_pilhas(&PNum, &POp);
+    while (!pilha_vazia(&POp)) {
+        resolver_pilhas(&PNum, &POp);
     }
     
-    if (!Pilha_vazia(&PNum)) {
-        Elemento *resElem = Desempilhar(&PNum);
+    if (!pilha_vazia(&PNum)) {
+        Elemento *resElem = desempilhar(&PNum);
         ret = resElem->Numero;
         free(resElem);
     }
@@ -414,21 +417,14 @@ bool analise_sintatica(Fila *F) {
     bool ret = false;
     
     if (F->inicio != NULL) {
-        Elemento *atual = F->inicio;
-        if (Numero(&atual) || strcmp(atual->Operador, "(") == 0) {
-		    
-		    cout << "\nInicio da analise:";
-        	Imprimir(atual);
-
-        	bool resultadoExpr = Expr(&atual);
-
-        	cout << "\nRetorno de Expr: " << resultadoExpr;
-        	cout << "\nAtual == NULL: " << (atual == NULL);
-		    
+    	Fila FAux = clonar_fila(F);
+        Elemento *atual = FAux.inicio;
+        if (strcmp(atual->Operador, "#") == 0 || strcmp(atual->Operador, "(") == 0) {
 	        if (Expr(&atual) && atual == NULL) {
 	            ret = true;
 	        }
 	    }
+	    liberar_fila(&FAux, FAux.inicio);
     }
     
     return ret;
@@ -440,77 +436,73 @@ void menu(Fila *F){
 
 	do{
 		cout << "\n\t--- Menu ---\n[1] - Cadastro de expressao\n[2] - Imprimir expressao\n";
-		cout << "[3] - Analise de parenteses\n[4] - Analise Sintatica\n";
+		cout << "[3] - Analise de parenteses\n[4] - Analise sintatica\n";
 		cout << "[5] - Calculo da expressao\n[0] - Sair\nOpcao: ";
 		cin >> op;
-		
+		cout<<endl;
 		switch (op){	
 			case 0: 
 				break;
 			case 1:
-				cadastrar_expressao(F);
-				parenteses=false;
-				sintaxe=false;
+				cadastrar_Expressao(F);
+				parenteses=analise_parenteses(F);
+				sintaxe=analise_sintatica(F);
 				break;
 			case 2:
-				if(Fila_vazia(F)){
-					cout << "Nao ha expressao para ser impressa!!\n";
+				if(fila_vazia(F)){
+					cout << "Nao ha expressao para ser impressa!!";
 				} else {
-					Imprimir(F->inicio);
+					cout << "- Expressao:\t";
+					imprimir(F->inicio);
 					cin.ignore();
 				}
 				
 				break;
 			case 3: 
-				cout << endl;
 				cin.ignore();
 				
-				if(Fila_vazia(F)){
-					cout << "Nao ha expressao para ser checada!!\n";
+				if(fila_vazia(F)){
+					cout << "Nao ha expressao para ser checada!!";
 				} else {	
-					parenteses = analise_parenteses(F);
 					cout << "- Verificacao de parenteses: ";
 					if (parenteses){
-						cout << "certo!\n";
+						cout << "certo!";
 					} else {
-						cout << "errado!\n";
+						cout << "errado!";
 					}
 				}
 				
 				break;
 			case 4:
-				cout << endl;
 				cin.ignore();
 				
-				if(Fila_vazia(F)){
-					cout << "Nao ha expressao para ser analisada!!\n";
+				if(fila_vazia(F)){
+					cout << "Nao ha expressao para ser analisada!!";
 				} else {
-					sintaxe = analise_sintatica(F);
 					cout <<"- Expressao sintaticamente: ";
 					if(sintaxe){
-						cout << "valida!\n";
+						cout << "valida!";
 					} else {
-						cout << "invalida!\n";
+						cout << "invalida!";
 					}
 				}
 				
 				break;
 			case 5: 
-				cout << endl;
 				cin.ignore();
 				
-				if(Fila_vazia(F) || !(parenteses && sintaxe)){
-					cout << "Nao foi possivel calcular a expressao!!\n";
+				if(fila_vazia(F) || !(parenteses && sintaxe)){
+					cout << "Nao foi possivel calcular a expressao!!";
 				} else {
-					cout << "- Resultado: " << calcular_expressao(F) << endl;
+					cout << "- Resultado: " << calcular_Expressao(F);
 				}
 				
 				break;
 			default:
-				cout << "\n- Opcao invalida!\n";
+				cout << "- Opcao invalida!";
 		}
 		
-		cout<<endl;
+		cout<<"\n\n";
 		system("pause");
 		system("cls");
 		
