@@ -3,7 +3,7 @@
 #include <string.h>
 #include <cctype>
 using namespace std;
-// Inicializar, vazio, inser��o, remo��o e impress�o
+// Inicializar, vazio, insercao, remocao e impressao
 struct Elemento{
 	char Operador[10]; 
 	float Numero;
@@ -54,7 +54,7 @@ Elemento * Criar_Elemento(const char* Op, float Num){
 
 void Imprimir(Elemento *E){
 	Elemento *Aux;
-	cout << endl << "IMPRESS�O:\n\t";
+	cout << endl << "IMPRESSAO:\n\t";
 		
 	for(Aux = E;Aux!=NULL;Aux = Aux->Prox){
 		if (strcmp(Aux->Operador, "#") == 0){ //N?ero
@@ -160,7 +160,7 @@ void cadastrar_expressao(Fila *F){
 	while (cin >> noskipws >> exp && exp != '\n'){		
 		if (isdigit(exp) && exp!=' '){
 			float num = 0;
-			// Devolve o d�gito para ser lido como n�mero completo
+			// Devolve o digito para ser lido como numero completo
 			cin.unget(); 
 			cin >> num;
 			Enfileirar(F, "#", num);
@@ -179,14 +179,14 @@ void cadastrar_expressao(Fila *F){
 	}
 }
 
-int checar_parenteses(Fila f){
+int analise_parenteses(Fila *f){
 	int error = 0;
 	Elemento *elem;
 	Fila FAux;
 	Pilha p;
 	ini_fila(&FAux);
 	ini_pilha(&p);
-	FAux = clonar_fila(&f);
+	FAux = clonar_fila(f);
 	
 	while (!Fila_vazia(&FAux) && error == 0){
 		elem = Desenfileirar(&FAux);
@@ -221,7 +221,7 @@ int Obter_precedencia(const char* operador) {
     } else if (strcmp(operador, ">") == 0 || strcmp(operador, "<") == 0 || 
                strcmp(operador, ">=") == 0 || strcmp(operador, "<=") == 0) {
         precedencia = 2;
-    } else if (strcmp(operador, "=") == 0 || strcmp(operador, "!=") == 0) {
+    } else if (strcmp(operador, "=") == 0 || strcmp(operador, "==") == 0 || strcmp(operador, "!=") == 0) {
         precedencia = 1;
     }
     
@@ -321,7 +321,7 @@ float calcular_expressao(Fila *F) {
     return ret;
 }
 
-// Necess�rios para recurs�o entre <Expr> e <Termo>
+//prototipo de funcao, necessarios para recurcao entre <Expr> e <Termo>
 bool Expr(Elemento **atual);
 bool Termo(Elemento **atual);
 
@@ -333,9 +333,9 @@ bool OpArit(Elemento **atual) {
             strcmp((*atual)->Operador, "*") == 0 || strcmp((*atual)->Operador, "/") == 0) {
             *atual = (*atual)->Prox;
             /*
-				*atual = (*atual)->Prox; => serve para avan�ar para o pr�ximo elemento (token) 
-				da fila, depois que o elemento atual � reconhecido e validado. Ou seja, cada 
-				fun��o que verifica um elemento da gram�tica atua como um "consumidor" daquele token.
+				*atual = (*atual)->Prox; => serve para avancar para o proximo elemento (token) 
+				da fila, depois que o elemento atual eh reconhecido e validado. Ou seja, cada 
+				funcao que verifica um elemento da gramatica atua como um "consumidor" daquele token.
 			*/
             ret = true;
         }
@@ -360,8 +360,7 @@ bool OpRel(Elemento **atual) {
 }
 
 bool Op(Elemento **atual) {
-    bool ret = (OpArit(atual) || OpRel(atual));
-    return ret;
+	return (OpArit(atual) || OpRel(atual));
 }
 
 bool Numero(Elemento **atual) {
@@ -411,41 +410,53 @@ bool Termo(Elemento **atual) {
     return ret;
 }
 
-bool analise_sintatica(Fila F) {
+bool analise_sintatica(Fila *F) {
     bool ret = false;
     
-    if (F.inicio != NULL) {
-        Elemento *atual = F.inicio;
-        if (Expr(&atual) && atual == NULL) {
-            ret = true;
-        }
+    if (F->inicio != NULL) {
+        Elemento *atual = F->inicio;
+        if (Numero(&atual) || strcmp(atual->Operador, "(") == 0) {
+		    
+		    cout << "\nInicio da analise:";
+        	Imprimir(atual);
+
+        	bool resultadoExpr = Expr(&atual);
+
+        	cout << "\nRetorno de Expr: " << resultadoExpr;
+        	cout << "\nAtual == NULL: " << (atual == NULL);
+		    
+	        if (Expr(&atual) && atual == NULL) {
+	            ret = true;
+	        }
+	    }
     }
     
     return ret;
 }
 
-void menu(){
+void menu(Fila *F){
 	int op = 0;
-	bool parenteses, sintaxe;
-	Fila F;
-	ini_fila(&F);
-	
+	bool parenteses=false, sintaxe=false;
+
 	do{
-		cout << "\n\t--- Menu ---\n[1] - Cadastro de express�o\n[2] - Imprimir express�o\n[3] - Checagem de par�nteses";
-		cout << "\n[4] - An�lise Sint�tica\n[5] - C�lculo do resultado considerando os par�nteses\n[0] - Sair\nOp��o: ";
+		cout << "\n\t--- Menu ---\n[1] - Cadastro de expressao\n[2] - Imprimir expressao\n";
+		cout << "[3] - Analise de parenteses\n[4] - Analise Sintatica\n";
+		cout << "[5] - Calculo da expressao\n[0] - Sair\nOpcao: ";
 		cin >> op;
 		
-		switch (op){
+		switch (op){	
 			case 0: 
 				break;
 			case 1:
-				cadastrar_expressao(&F);
+				cadastrar_expressao(F);
+				parenteses=false;
+				sintaxe=false;
 				break;
 			case 2:
-				if(Fila_vazia(&F)){
-					cout << "N�o h� express�o para ser impressa!!\n";
+				if(Fila_vazia(F)){
+					cout << "Nao ha expressao para ser impressa!!\n";
 				} else {
-					Imprimir(F.inicio);
+					Imprimir(F->inicio);
 					cin.ignore();
 				}
 				
@@ -454,10 +465,10 @@ void menu(){
 				cout << endl;
 				cin.ignore();
 				
-				if(Fila_vazia(&F)){
-					cout << "N�o h� express�o para ser checada!!\n";
+				if(Fila_vazia(F)){
+					cout << "Nao ha expressao para ser checada!!\n";
 				} else {	
-					parenteses = checar_parenteses(F);
+					parenteses = analise_parenteses(F);
 					cout << "- Verificacao de parenteses: ";
 					if (parenteses){
 						cout << "certo!\n";
@@ -471,14 +482,15 @@ void menu(){
 				cout << endl;
 				cin.ignore();
 				
-				if(Fila_vazia(&F)){
-					cout << "N�o h� express�o para ser analisada!!\n";
+				if(Fila_vazia(F)){
+					cout << "Nao ha expressao para ser analisada!!\n";
 				} else {
 					sintaxe = analise_sintatica(F);
+					cout <<"- Expressao sintaticamente: ";
 					if(sintaxe){
-						cout << "Express�o sintaticamente v�lida!\n";
+						cout << "valida!\n";
 					} else {
-						cout << "Express�o sintaticamente inv�lida!\n";
+						cout << "invalida!\n";
 					}
 				}
 				
@@ -487,15 +499,15 @@ void menu(){
 				cout << endl;
 				cin.ignore();
 				
-				if(Fila_vazia(&F) || !(parenteses && sintaxe)){
-					cout << "N�o foi poss�vel calcular a express�o!!\n";
+				if(Fila_vazia(F) || !(parenteses && sintaxe)){
+					cout << "Nao foi possivel calcular a expressao!!\n";
 				} else {
-					cout << "- Resultado: " << calcular_expressao(&F) << endl;
+					cout << "- Resultado: " << calcular_expressao(F) << endl;
 				}
 				
 				break;
 			default:
-				cout << "\n- Op��o inv�lida!\n";
+				cout << "\n- Opcao invalida!\n";
 		}
 		
 		cout<<endl;
@@ -507,6 +519,8 @@ void menu(){
 
 int main(){
 	setlocale(LC_ALL, "Portuguese");
-	menu();
+	Fila F;
+	ini_fila(&F);
+	menu(&F);
 	return 0;
 }

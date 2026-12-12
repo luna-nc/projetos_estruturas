@@ -54,16 +54,16 @@ Evento* criar_evento(int id, int tipo, int prioridade, const char* desc, const c
     return novo;
 }
 
-void inserir_evento(ListaEventos *L, int id, int tipo, int prioridade, const char* desc, const char* rua, int num) {
+bool inserir_evento(ListaEventos *L, int id, int tipo, int prioridade, const char* desc, const char* rua, int num) {
     Evento *novo = criar_evento(id, tipo, prioridade, desc, rua, num);
+    bool ret = false;
     if (novo != NULL) {
         novo->prox = L->Inicio; // Insere no inicio
         L->Inicio = novo;
         ++L->Total;
-        cout << "\n[SUCESSO] Processo " << id << " registrado com sucesso!\n";
-    } else {
-        cout << "\n[ERRO] Falha ao alocar memoria.\n";
+        ret = true;
     }
+    return ret;
 }
 
 Evento* buscar_evento(ListaEventos *L, int id) {
@@ -209,7 +209,7 @@ void imprimir_eventos(ListaEventos *L) {
     }
 }
 
-void abrir_processo(Regiao c[MAX][MAX]) {
+bool abrir_processo(Regiao c[MAX][MAX]) {
     int i, j, id, tipo, prio, num;
     char desc[100], rua[50];
     system("cls");
@@ -235,9 +235,9 @@ void abrir_processo(Regiao c[MAX][MAX]) {
 	    cin.ignore();
 	    cout << "Descricao breve: ";
 	    gets(desc);
-	    inserir_evento(&(c[i][j].eventos), id, tipo, prio, desc, rua, num);
 	}
 	system("pause");
+    return inserir_evento(&(c[i][j].eventos), id, tipo, prio, desc, rua, num);
 }
 
 void buscar_processo(Regiao c[MAX][MAX]) {
@@ -371,7 +371,11 @@ void submenu(Regiao c[MAX][MAX], int categoria) {
                 if (categoria) {
                     alterar_status(c);
                 } else {
-                    abrir_processo(c);
+                    if(abrir_processo(c)){
+                        cout << "\n[SUCESSO] Processo foi registrado com sucesso!\n";
+                    } else{
+                        cout << "\n[ERRO] Falha ao alocar memoria.\n";
+                    }
                 }
                 break;
             case 2:

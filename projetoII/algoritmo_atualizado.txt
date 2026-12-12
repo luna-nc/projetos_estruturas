@@ -8,6 +8,7 @@ Saída: Fila clonada
 		Enfilera F clone em aux
 		aux <- aux->prox
 	fim Enquanto
+
 fim Função
 
 Função cadastrar_expressao 
@@ -28,9 +29,10 @@ Saída:
             Enfileira o caractere e 0
         Fim Se
     Fim Enquanto
+
 Fim Função
 
-Função checar_parenteses 
+Função analise_parenteses 
 Entrada: Fila F
 Saída: inteiro ret
 
@@ -63,6 +65,7 @@ Saída: inteiro ret
         ret <- 0
     Fim Se
     Retorna ret
+
 Fim Função
 
 Função Obter_precedencia 
@@ -81,6 +84,7 @@ Saída: inteiro precedencia
     Senão, Se operador == "=" ou operador == "!="
         precedencia <- 1
     Fim Se
+
 Fim Função
 
 Função Calcular_operacao 
@@ -113,6 +117,7 @@ Saída: real resultado
     Senão
         resultado <- 1.0 se num1 <= num2; senão, 0.0
     Fim Se
+
 Fim Função
 
 Função Resolver_pilhas 
@@ -131,6 +136,7 @@ Saída:
         Libera num2 da memória
         Libera op da memória
     Fim Se
+
 Fim Função
 
 
@@ -179,18 +185,132 @@ Saída: real ret
         ret <- resElem->Numero
         Libera resElem da memória
     Fim Se
+
 Fim Função
 
+//Protótipo das funções
+Função Expr
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+Função Termo
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+Função OpArit
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "+" ou "-" ou "*" ou "/"
+            ponteiro atual <- ponteiro atual próximo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função OpRel
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "==" ou "<" ou "<=" ou "!=" ou ">" ou ">="
+            ponteiro atual <- ponteiro atual próximo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função Op
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- OpArit(atual) ou OpRel(atual)
+
+fim Função
+
+
+Função Numero
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "#"
+            ponteiro atual <- ponteiro atual próximo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função Expr
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se Termo(atual)
+        Se ponteiro atual for diferente de nulo	e Op(atual)		
+            ret <- Expr(atual)
+        Senão
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função Termo
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "("
+            ponteiro atual <- ponteiro atual próximo
+            Se Expr(atual)
+                Se ponteiro atual for diferente de nulo e ponteiro atual operador for igual a ")"
+                    ponteiro atual <- ponteiro atual próximo
+                    ret <- verdadeiro
+                fim Se
+            fim Se
+        Senão
+            ret <- Numero(atual)
+        fim Se
+    fim Se
+
+fim Função
+
+Função analise_sintatica
+Entrada: Fila F
+Saída: booleana ret
+
+    ret <- falso
+    Se inicio F for diferente de nulo
+        ponteiro de Elemento atual <- inicio F
+        Se Expr(&atual) e atual for igual a nulo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
 Função menu 
-Entrada: Fila F 
+Entrada: ponteiro de Fila F
 Saída:
 
     op <- 0
+    booleano parênteses, sintaxe
     Repita
         Apresenta o menu:
             [1] - Cadastro de expressão
-            [2] - Checagem de parênteses
-            [3] - Cálculo do resultado considerando os parênteses
+	        [2] - Imprimir expressão
+            [3] - Análise de parênteses
+	        [4] - Análise Sintática
+            [5] - Cálculo da expressão
             [0] - Sair
 
         Lê op
@@ -200,24 +320,45 @@ Saída:
                 Encerra o menu
             Caso 1:
                 Chama cadastrar_expressao(F)
-            Caso 2:
+	    case 2:
                 Se F estiver vazia
-                    Apresenta "Nao ha expressao para ser checada!!"
+                    Apresenta "Não há expressão para ser checada!!"
                 Senão
-                    Se checar_parenteses(F) retornar verdadeiro
-                        Apresenta "tudo certo!"
-                    Senão
-                        Apresenta "sintaxe errada!"
-                    Fim Se
+		    Imprimir(F.inicio)
                 Fim Se
             Caso 3:
                 Se F estiver vazia
-                    Apresenta "Nao ha expressao para ser calculada!!"
+                    Apresenta "Não há expressão para ser checada!!"
+                Senão
+		    parenteses <- analise parênteses(F)
+                    Apresenta "- Verificação de parênteses: "
+                    Se parenteses retornar verdadeiro
+                        Apresenta "certo!"
+                    Senão
+                        Apresenta "errada!"
+                    Fim Se
+                Fim Se
+            Caso 4:
+                Se F estiver vazia                    
+                    Apresenta "Não há expressão para ser checada!!"
+                Senão
+                    sintaxe = analise_sintatica(F)
+                    Apresenta "- Expressão sintaticamente: "
+                    Se sintaxe retornar verdadeiro
+                        Apresenta "válida!"
+                    Senão
+                        Apresenta "inválida!
+                    Fim Se
+                Fim Se
+
+            Caso 5:
+                Se F estiver vazia ou (parênteses e sintaxe) negado
+                    Apresenta "Não foi possível calcular a expressão!!"
                 Senão
                     Apresenta o retorno de calcular_expressao(F)
                 Fim Se
             Caso contrário:
-                Apresenta "Opcao invalida!"
+                Apresenta "Opção invalida!"
         Fim Escolha
     Até op == 0
 
@@ -228,6 +369,7 @@ Entrada:
 Saída: inteiro
 
     Fila F
-    Inicializa F
-    Chama menu(F)
+    chama inicializar fila
+    Chama menu
+
 Fim Função

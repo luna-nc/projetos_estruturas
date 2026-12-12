@@ -1,0 +1,109 @@
+//Protótipo das funções
+Função Expr
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+Função Termo
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+Função OpArit
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "+" ou "-" ou "*" ou "/"
+            ponteiro atual <- ponteiro atual próximo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função OpRel
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "==" ou "<" ou "<=" ou "!=" ou ">" ou ">="
+            ponteiro atual <- ponteiro atual próximo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função Op
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- OpArit(atual) ou OpRel(atual)
+
+fim Função
+
+
+Função Numero
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "#"
+            ponteiro atual <- ponteiro atual próximo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função Expr
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se Termo(atual)
+        Se ponteiro atual for diferente de nulo	e Op(atual)		
+            ret <- Expr(atual)
+        Senão
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
+
+Função Termo
+Entrada: ponteiro de ponteiro para Elemento atual
+Saída: booleana ret
+
+    ret <- falso
+    Se ponteiro atual for diferente de nulo
+        Se ponteiro atual operador for igual a "("
+            ponteiro atual <- ponteiro atual próximo
+            Se Expr(atual)
+                Se ponteiro atual for diferente de nulo e ponteiro atual operador for igual a ")"
+                    ponteiro atual <- ponteiro atual próximo
+                    ret <- verdadeiro
+                fim Se
+            fim Se
+        Senão
+            ret <- Numero(atual)
+        fim Se
+    fim Se
+
+fim Função
+
+Função analise_sintatica
+Entrada: Fila F
+Saída: booleana ret
+
+    ret <- falso
+    Se inicio F for diferente de nulo
+        ponteiro de Elemento atual <- inicio F
+        Se Expr(&atual) e atual for igual a nulo
+            ret <- verdadeiro
+        fim Se
+    fim Se
+
+fim Função
