@@ -11,6 +11,17 @@ Saída: Fila clonada
 
 fim Função
 
+Função liberar_fila
+Entrada: ponteiro para Fila F, ponteiro para Elemento elem
+Saída:
+		
+	Se elem for diferente de NULL
+        Ponteiro para Elemento aux <- F desenfileirada
+		libera aux da memória
+		chamada liberar_fila(F, elem->prox)
+	fim Se
+fim Função
+
 Função cadastrar_expressao 
 Entrada: ponteiro para Fila F 
 Saída: 
@@ -139,7 +150,6 @@ Saída:
 
 Fim Função
 
-
 Função calcular_expressao 
 Entrada: ponteiro para Fila F 
 Saída: real ret
@@ -233,7 +243,6 @@ Saída: booleana ret
 
 fim Função
 
-
 Função Numero
 Entrada: ponteiro de ponteiro para Elemento atual
 Saída: booleana ret
@@ -289,11 +298,13 @@ Entrada: Fila F
 Saída: booleana ret
 
     ret <- falso
-    Se inicio F for diferente de nulo
-        ponteiro de Elemento atual <- inicio F
+    Se inicio F for diferente de nulo e F não for vazia
+        FAux <- F clone
+        ponteiro de Elemento atual <- inicio FAux
         Se Expr(&atual) e atual for igual a nulo
             ret <- verdadeiro
         fim Se
+        Libera FAux da memória
     fim Se
 
 fim Função
@@ -303,7 +314,8 @@ Entrada: ponteiro de Fila F
 Saída:
 
     op <- 0
-    booleano parênteses, sintaxe
+    parênteses <- falso
+    sintaxe <- falso
     Repita
         Apresenta o menu:
             [1] - Cadastro de expressão
@@ -312,7 +324,6 @@ Saída:
 	        [4] - Análise Sintática
             [5] - Cálculo da expressão
             [0] - Sair
-
         Lê op
 
         Escolha op
@@ -320,17 +331,18 @@ Saída:
                 Encerra o menu
             Caso 1:
                 Chama cadastrar_expressao(F)
-	    case 2:
+                parenteses <- analise_parenteses(F)
+                sintaxe <- analise_sintatica(F)
+	         case 2:
                 Se F estiver vazia
                     Apresenta "Não há expressão para ser checada!!"
                 Senão
-		    Imprimir(F.inicio)
+		            Imprimir(F.inicio)
                 Fim Se
             Caso 3:
                 Se F estiver vazia
                     Apresenta "Não há expressão para ser checada!!"
                 Senão
-		    parenteses <- analise parênteses(F)
                     Apresenta "- Verificação de parênteses: "
                     Se parenteses retornar verdadeiro
                         Apresenta "certo!"
@@ -342,7 +354,6 @@ Saída:
                 Se F estiver vazia                    
                     Apresenta "Não há expressão para ser checada!!"
                 Senão
-                    sintaxe = analise_sintatica(F)
                     Apresenta "- Expressão sintaticamente: "
                     Se sintaxe retornar verdadeiro
                         Apresenta "válida!"
@@ -358,9 +369,9 @@ Saída:
                     Apresenta o retorno de calcular_expressao(F)
                 Fim Se
             Caso contrário:
-                Apresenta "Opção invalida!"
+                Apresenta "Opção inválida!"
         Fim Escolha
-    Até op == 0
+    Até op for diferente de zero
 
 Fim Função
 
