@@ -152,9 +152,8 @@ void liberar_fila(Fila *F, Elemento *elem){
 void cadastrar_Expressao(Fila *F){
 	char exp;
 	// Limpa a fila antiga se houver
-	while(!fila_vazia(F)){
-		Elemento *rem = desenfileirar(F);
-		free(rem);
+	if(!fila_vazia(F)){
+		liberar_fila(F, F->inicio);
 	}
 	
 	cin.ignore();
