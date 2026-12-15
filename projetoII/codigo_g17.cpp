@@ -55,7 +55,7 @@ Elemento * criar_elemento(const char* Op, float Num){
 void imprimir(Elemento *E){
 	Elemento *Aux = E;
 	if(Aux!=NULL){
-		if (strcmp(Aux->Operador, "#") == 0){ //N?ero
+		if (!strcmp(Aux->Operador, "#")){ //N?ero
 			cout<<Aux->Numero;	
 		} else{
 			cout<<Aux->Operador;	
@@ -192,9 +192,9 @@ int analise_parenteses(Fila *f){
 	
 	while (!fila_vazia(&FAux) && error == 0){
 		elem = desenfileirar(&FAux);
-		if (strcmp(elem->Operador, "(") == 0){
+		if (!strcmp(elem->Operador, "(")){
 			empilhar(&p, elem);
-		} else if (strcmp(elem->Operador, ")") == 0){
+		} else if (!strcmp(elem->Operador, ")")){
 			if (!pilha_vazia(&p)){
 				Elemento *rem = desempilhar(&p);
 				free(rem);
@@ -214,16 +214,16 @@ int analise_parenteses(Fila *f){
 int obter_precedencia(const char* operador) {
     int precedencia = 0;
     
-    if (strcmp(operador, "(") == 0 || strcmp(operador, ")") == 0) {
+    if (!strcmp(operador, "(") || !strcmp(operador, ")")) {
         precedencia = 5;
-    } else if (strcmp(operador, "*") == 0 || strcmp(operador, "/") == 0) {
+    } else if (!strcmp(operador, "*") || !strcmp(operador, "/")) {
         precedencia = 4;
-    } else if (strcmp(operador, "+") == 0 || strcmp(operador, "-") == 0) {
+    } else if (!strcmp(operador, "+") || !strcmp(operador, "-")) {
         precedencia = 3;
-    } else if (strcmp(operador, ">") == 0 || strcmp(operador, "<") == 0 || 
-               strcmp(operador, ">=") == 0 || strcmp(operador, "<=") == 0) {
+    } else if (!strcmp(operador, ">") || !strcmp(operador, "<") || 
+               !strcmp(operador, ">=") || !strcmp(operador, "<=")) {
         precedencia = 2;
-    } else if (strcmp(operador, "=") == 0 || strcmp(operador, "==") == 0 || strcmp(operador, "!=") == 0) {
+    } else if (!strcmp(operador, "=") || !strcmp(operador, "==") || !strcmp(operador, "!=")) {
         precedencia = 1;
     }
     
@@ -233,27 +233,27 @@ int obter_precedencia(const char* operador) {
 float calcular_operacao(float num1, float num2, const char *op){
 	float resultado =0.0;
 	
-	if(strcmp(op, "+") == 0){
+	if(!strcmp(op, "+")){
 		resultado = num1 + num2;
-	}else if(strcmp(op, "-") == 0){
+	}else if(!strcmp(op, "-")){
 		resultado = num1 - num2;	
-	} else if(strcmp(op, "*") == 0){
+	} else if(!strcmp(op, "*")){
 		resultado = num1 * num2;
-	} else if(strcmp(op, "/") == 0){
+	} else if(!strcmp(op, "/")){
 		if(num2 !=0){
 			resultado = num1/num2;
 		} else {
 			cout << "erro, n�o existe divis�o por 0"<<endl;
 		}	
-	} else if(strcmp(op, ">") == 0){
+	} else if(!strcmp(op, ">")){
 		resultado = (num1 > num2) ? 1.0 : 0.0;	
-	} else if(strcmp(op, "<") == 0){
+	} else if(!strcmp(op, "<")){
 		resultado = (num1 < num2) ? 1.0 : 0.0;
-	} else if(strcmp(op, "=") == 0 || strcmp(op, "==") == 0){
+	} else if(!strcmp(op, "=") || !strcmp(op, "==")){
 		resultado = (num1 == num2) ? 1.0 : 0.0;
-	} else if(strcmp(op, "!=") == 0){
+	} else if(!strcmp(op, "!=")){
 		resultado = (num1 != num2) ? 1.0 : 0.0;
-	} else if(strcmp(op, ">=") == 0){
+	} else if(!strcmp(op, ">=")){
 		resultado = (num1 >= num2) ? 1.0 : 0.0;
 	} else {
 		resultado = (num1 <= num2) ? 1.0 : 0.0;	
@@ -289,18 +289,18 @@ float calcular_Expressao(Fila *F) {
     while (!fila_vazia(&FAux)) {
         Elemento *Elem = desenfileirar(&FAux);
         Elem->Prox = NULL;
-        if (strcmp(Elem->Operador, "#") == 0) {
+        if (!strcmp(Elem->Operador, "#")) {
             empilhar(&PNum, Elem);
-        } else if (strcmp(Elem->Operador, "(") == 0) {
+        } else if (!strcmp(Elem->Operador, "(")) {
             empilhar(&POp, Elem);
         } else {
-            bool fechaParen = (strcmp(Elem->Operador, ")") == 0);
-            while (!pilha_vazia(&POp) && strcmp(POp.topo->Operador, "(") != 0 &&
+            bool fechaParen = !strcmp(Elem->Operador, ")");
+            while (!pilha_vazia(&POp) && strcmp(POp.topo->Operador, "(") &&
                   (fechaParen || obter_precedencia(Elem->Operador) <= obter_precedencia(POp.topo->Operador))) {
                 resolver_pilhas(&PNum, &POp);
             }
             if (fechaParen) {
-                if (!pilha_vazia(&POp) && strcmp(POp.topo->Operador, "(") == 0) {
+                if (!pilha_vazia(&POp) && !strcmp(POp.topo->Operador, "(")) {
                     Elemento *rem = desempilhar(&POp);
                     free(rem);
                 }
@@ -331,8 +331,8 @@ bool OpArit(Elemento **atual) {
     bool ret = false;
     
     if (*atual != NULL) {
-        if (strcmp((*atual)->Operador, "+") == 0 || strcmp((*atual)->Operador, "-") == 0 ||
-            strcmp((*atual)->Operador, "*") == 0 || strcmp((*atual)->Operador, "/") == 0) {
+        if (!strcmp((*atual)->Operador, "+") || !strcmp((*atual)->Operador, "-") ||
+            !strcmp((*atual)->Operador, "*") || !strcmp((*atual)->Operador, "/")) {
             *atual = (*atual)->Prox;
             /*
 				*atual = (*atual)->Prox; => serve para avancar para o proximo elemento (token) 
@@ -350,9 +350,9 @@ bool OpRel(Elemento **atual) {
     bool ret = false;
     
     if (*atual != NULL) {
-        if (strcmp((*atual)->Operador, "==") == 0 || strcmp((*atual)->Operador, "!=") == 0 ||
-            strcmp((*atual)->Operador, "<") == 0  || strcmp((*atual)->Operador, ">") == 0  ||
-            strcmp((*atual)->Operador, "<=") == 0 || strcmp((*atual)->Operador, ">=") == 0) {
+        if (!strcmp((*atual)->Operador, "==") || !strcmp((*atual)->Operador, "!=") ||
+            !strcmp((*atual)->Operador, "<")  || !strcmp((*atual)->Operador, ">")  ||
+            !strcmp((*atual)->Operador, "<=") || !strcmp((*atual)->Operador, ">=")) {
             *atual = (*atual)->Prox;
             ret = true;
         }
@@ -368,11 +368,9 @@ bool Op(Elemento **atual) {
 bool Numero(Elemento **atual) {
     bool ret = false;
     
-    if (*atual != NULL) {
-        if (strcmp((*atual)->Operador, "#") == 0) {
-            *atual = (*atual)->Prox;
-            ret = true;
-        }
+    if (*atual != NULL && !strcmp((*atual)->Operador, "#")) {
+        *atual = (*atual)->Prox;
+        ret = true;
     }
     
     return ret;
@@ -396,10 +394,10 @@ bool Termo(Elemento **atual) {
     bool ret = false;
     
     if (*atual != NULL) {
-        if (strcmp((*atual)->Operador, "(") == 0) {
+        if (!strcmp((*atual)->Operador, "(")) {
             *atual = (*atual)->Prox;
             if (Expr(atual)) {
-                if (*atual != NULL && strcmp((*atual)->Operador, ")") == 0) {
+                if (*atual != NULL && !strcmp((*atual)->Operador, ")")) {
                     *atual = (*atual)->Prox;
                     ret = true;
                 }
@@ -415,10 +413,10 @@ bool Termo(Elemento **atual) {
 bool analise_sintatica(Fila *F) {
     bool ret = false;
     
-    if (F->inicio != NULL) {
+    if (!fila_vazia(F)) {
     	Fila FAux = clonar_fila(F);
         Elemento *atual = FAux.inicio;
-        if (strcmp(atual->Operador, "#") == 0 || strcmp(atual->Operador, "(") == 0) {
+        if (!strcmp(atual->Operador, "#") || !strcmp(atual->Operador, "(")) {
 	        if (Expr(&atual) && atual == NULL) {
 	            ret = true;
 	        }

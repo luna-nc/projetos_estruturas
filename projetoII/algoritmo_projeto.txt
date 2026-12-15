@@ -27,10 +27,9 @@ Entrada: ponteiro para Fila F
 Saída: 
 
     num <- 0.0
-    Enquanto F não for vazia
-        Elem <- Desenfileirar F
-        Libera Elem da memória
-    Fim Enquanto
+    Se F não for vazia
+        chamar Liberar_fila(F,F->inicio)
+    Fim Se
     Solicita ao usuário que digite a expressão
     Enquanto houver caracteres sendo lidos da entrada do usuário e o caractere não for quebra de linha
         Se o caractere for um dígito e diferente de espaço em branco
